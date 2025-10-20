@@ -307,6 +307,8 @@ bool processToken(const char *token, int *a2, int *a3, int *expDate, int *a5,
   if (!sub_10016120(token, &v11))
     return false;
 
+  std::printf("After sub_10016120: 0x%016llx\n", v11);
+
   // 2F10FF55 EFED1648
   // v11.low = 0x2F10FF55;
   // v11.high = 0xEFED1648;
@@ -319,19 +321,24 @@ bool processToken(const char *token, int *a2, int *a3, int *expDate, int *a5,
   // "CAPI"
   v11.low ^= 0x43415049u;
 
+  std::printf("after xor: 0x%016llx\n", v11);
+
   uint32_t temp_high = v11.high;
+  std::printf("temp_high before swap: 0x%08x\n", temp_high);
   temp_high &= 0x00FFFF00;
   temp_high |= ((uint32_t)high_byte);
   temp_high |= ((uint32_t)low_byte << 24);
 
+  std::printf("temp_high before LANO: 0x%08x\n", temp_high);
+
   // "LANO"
   v11.high = temp_high ^ 0x4C414E4Fu;
 
-  // std::printf("after xor and swap: 0x%016llx\n", to_int64(&v11));
+  std::printf("after xor and swap: 0x%016llx\n", to_int64(&v11));
 
   swizzleToken(v11, v10);
 
-  // std::printf("after swizzle: 0x%016llx\n", to_int64(&v10));
+  std::printf("after swizzle: 0x%016llx\n", to_int64(&v10));
 
   // std::printf("Before loop: remainder=0x%016llx, accum=0x%016llx\n",
   //             to_int64(&v11), to_int64(&v9));
@@ -349,7 +356,7 @@ bool processToken(const char *token, int *a2, int *a3, int *expDate, int *a5,
   int64_t final = to_int64(&v11);
 
   // expected final value: 00 01 00 00 4A 00 05 BA
-  // std::printf("Final value: 0x%016llx\n", final);
+  std::printf("Final value: 0x%016llx\n", final);
 
   bool v7 = ((v11.high >> 8) & 0xFF) == 0;
   *a2 = (v11.low >> 16) & 0xFF;                  // BYTE2(v11.low)
@@ -364,9 +371,11 @@ void test() {
   std::printf("Testing functions...\n");
 
   char buff[64] = {0};
-  strcpy(buff, "SEW9J GCKV5 8NM5A");
+  strcpy(buff, "SEW9JGCKV58NM5A");
   // int res = filterCharacters(buff);
   // std::printf("filterCharacters: %i, %s\n", res, buff);
+
+  /*
 
   int64_helper accum = {0};
   int test16120 = sub_10016120(buff, &accum);
@@ -411,7 +420,9 @@ void test() {
   swizzleToken(helper, dest);
   std::printf("swizzleToken: %lx\n", to_int64(&dest));
 
-  const char *key = "SEW9J GCKV5 8NM5A";
+  */
+
+  const char *key = "SEW9JGCKV58NM5A";
   int a2 = 0, a3 = 0, a4 = 0, a5 = 0, a6 = 0;
   bool test = processToken(key, &a2, &a3, &a4, &a5, &a6);
 
@@ -419,7 +430,17 @@ void test() {
               a4, a5, a6);
 }
 
+int testWeirdKey() {
+  std::string testKey = "DREXELU6U7E9Z9R";
+  int a2 = 0, a3 = 0, a4 = 0, a5 = 0, a6 = 0;
+  bool test = processToken(testKey.c_str(), &a2, &a3, &a4, &a5, &a6);
+  std::printf("Test key: %s: %i, expDate=%i\n", testKey.c_str(), test, a2);
+  return test ? 0 : 1;
+}
+
 int main() {
+  testWeirdKey();
+  return 0;
   /*
   std::istringstream iss(key);
   std::string token;
@@ -437,7 +458,8 @@ int main() {
   }
   */
 
-  // test();
+  test();
+  return 0;
 
   std::cout << "\n Key: " << key << std::endl;
 
